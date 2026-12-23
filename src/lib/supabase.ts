@@ -16,8 +16,10 @@ export function getSupabase(): SupabaseClient {
   if (!client) {
     client = createClient(supabaseUrl ?? "", supabaseAnonKey ?? "", {
       auth: {
-        persistSession: false,
-        autoRefreshToken: false,
+        // 一般向け登録・ログインはない。既存の管理者アカウントだけが
+        // /admin で使うため、セッションを保持する。
+        persistSession: true,
+        autoRefreshToken: true,
         detectSessionInUrl: false,
       },
     });
