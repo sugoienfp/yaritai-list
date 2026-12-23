@@ -5,7 +5,7 @@ import { getAnonId } from "@/lib/anon";
 
 interface Item { id:number; title:string; category:string; created_at:string;
   want_count:number; done_count:number; my_want:boolean; my_done:boolean; mine:boolean; }
-const CATS = ["旅行","グルメ","趣味","運動","学び","仕事","暮らし","人間関係","その他"];
+const CATS = ["体験","観光","挑戦","季節","朝活","スピリチュアル","アウトドア","インドア","オンライン","飲み会","スイーツ","推し活","習い事","その他"];
 
 export default function YaritaiPage() {
   const [items,setItems]=useState<Item[]>([]);
