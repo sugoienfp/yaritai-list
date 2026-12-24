@@ -13,6 +13,7 @@ export default function YaritaiPage() {
   const [sort,setSort]=useState<"popular"|"newest">("popular");
   const [filter,setFilter]=useState("すべて"); const [q,setQ]=useState("");
   const [msg,setMsg]=useState("");
+  const [req,setReq]=useState(""); const [reqMsg,setReqMsg]=useState("");
   const load=useCallback(async()=>{
     const {data}=await getSupabase().rpc("yaritai_list",{p_anon_id:getAnonId()});
     setItems((data??[]) as Item[]);
@@ -38,6 +39,13 @@ export default function YaritaiPage() {
     if(!confirm("この項目を通報しますか？"))return;
     await getSupabase().rpc("yaritai_report",{p_item_id:id,p_anon_id:getAnonId()});
     setMsg("通報しました");load();
+  }
+  async function sendRequest(){
+    if(!req.trim())return;
+    const {error}=await getSupabase().rpc("yaritai_request_add",
+      {p_body:req.trim(),p_anon_id:getAnonId()});
+    if(error){setReqMsg("送信できませんでした。少し時間をおいて試してください");return;}
+    setReq("");setReqMsg("リクエストを送りました。ありがとう！");
   }
   async function del(id:number){
     if(!confirm("自分の項目を削除しますか？"))return;
@@ -89,5 +97,15 @@ export default function YaritaiPage() {
                 :<button className="small" onClick={()=>report(i.id)}>通報</button>}
         </div>
       </div>))}
+
+    <div className="card" style={{marginTop:32}}>
+      <h2>リクエスト欄</h2>
+      <p className="note">ジャンルの追加、機能の要望、直してほしいところなど。管理者だけが見ます。</p>
+      <textarea value={req} onChange={e=>setReq(e.target.value)} maxLength={500} rows={3}
+        placeholder="例：ジャンルに「グルメ」を追加してほしい"
+        style={{width:"100%",padding:12,fontSize:16,border:"1px solid #ccc",borderRadius:8}} />
+      <button className="primary" onClick={sendRequest} disabled={!req.trim()}>リクエストを送る</button>
+      {reqMsg&&<p className="note">{reqMsg}</p>}
+    </div>
   </div>);
 }
