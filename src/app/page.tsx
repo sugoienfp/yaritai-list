@@ -50,17 +50,23 @@ export default function YaritaiPage() {
       <input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100}
         placeholder="やりたいことを書く（例：富士山に登る）" style={{width:"100%",padding:10}} />
       {dupes.length>0&&<div className="note">似た項目があります：{dupes.map(d=>`「${d.title}」`).join(" ")}</div>}
-      <div style={{display:"flex",gap:8,marginTop:8}}>
-        <select value={cat} onChange={e=>setCat(e.target.value)}>{CATS.map(c=><option key={c}>{c}</option>)}</select>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:10}}>
+        {CATS.map(c=><button key={c} type="button" className={cat===c?"chip selected":"chip"}
+          onClick={()=>setCat(c)}>{c}</button>)}
+      </div>
+      <div style={{marginTop:10}}>
         <button onClick={add}>追加する</button>
       </div>
       {msg&&<p className="note">{msg}</p>}
     </div>
-    <div style={{display:"flex",gap:8,flexWrap:"wrap",margin:"12px 0"}}>
+    <div style={{display:"flex",gap:6,flexWrap:"wrap",margin:"16px 0 8px"}}>
+      {["すべて",...CATS].map(c=><button key={c} type="button"
+        className={filter===c?"chip selected":"chip"} onClick={()=>setFilter(c)}>
+        {c}{c==="すべて"?` ${items.length}`:` ${items.filter(i=>i.category===c).length}`}</button>)}
+    </div>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap",margin:"8px 0 12px"}}>
       <button onClick={()=>setSort("popular")} disabled={sort==="popular"}>人気順</button>
       <button onClick={()=>setSort("newest")} disabled={sort==="newest"}>新着順</button>
-      <select value={filter} onChange={e=>setFilter(e.target.value)}>
-        <option>すべて</option>{CATS.map(c=><option key={c}>{c}</option>)}</select>
       <input value={q} onChange={e=>setQ(e.target.value)} placeholder="検索" />
     </div>
     {shown.length===0?<p>まだ項目がありません。最初の一つを追加してみよう。</p>:
