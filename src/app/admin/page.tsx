@@ -8,6 +8,13 @@ import { getSupabase } from "@/lib/supabase";
 
 const OWNER_UID = "d614de3e-12b7-4a5e-89aa-27d24a552338";
 
+interface AdminRequest {
+  id: number;
+  body: string;
+  done: boolean;
+  created_at: string;
+}
+
 interface AdminItem {
   id: number;
   title: string;
@@ -23,6 +30,7 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<AdminItem[]>([]);
+  const [requests, setRequests] = useState<AdminRequest[]>([]);
   const [msg, setMsg] = useState("");
 
   const load = useCallback(async () => {
@@ -35,6 +43,15 @@ export default function AdminPage() {
       return;
     }
     setItems((data ?? []) as AdminItem[]);
+    const { data: reqData, error: reqError } = await getSupabase()
+      .from("yaritai_requests")
+      .select("id,body,done,created_at")
+      .order("created_at", { ascending: false });
+    if (reqError) {
+      setMsg("リクエストを読み込めませんでした");
+      return;
+    }
+    setRequests((reqData ?? []) as AdminRequest[]);
   }, []);
 
   useEffect(() => {
@@ -99,10 +116,38 @@ export default function AdminPage() {
     setItems((xs) => xs.filter((x) => x.id !== item.id));
   }
 
+  async function toggleRequestDone(req: AdminRequest) {
+    const { error } = await getSupabase()
+      .from("yaritai_requests")
+      .update({ done: !req.done })
+      .eq("id", req.id);
+    if (error) {
+      setMsg("更新できませんでした");
+      return;
+    }
+    setRequests((xs) =>
+      xs.map((x) => (x.id === req.id ? { ...x, done: !x.done } : x))
+    );
+  }
+
+  async function removeRequest(req: AdminRequest) {
+    if (!confirm("このリクエストを削除しますか？")) return;
+    const { error } = await getSupabase()
+      .from("yaritai_requests")
+      .delete()
+      .eq("id", req.id);
+    if (error) {
+      setMsg("削除できませんでした");
+      return;
+    }
+    setRequests((xs) => xs.filter((x) => x.id !== req.id));
+  }
+
   async function logout() {
     await getSupabase().auth.signOut();
     setIsOwner(false);
     setItems([]);
+    setRequests([]);
   }
 
   if (checking) {
@@ -173,6 +218,32 @@ export default function AdminPage() {
                 {item.hidden ? "再表示する" : "非表示にする"}
               </button>
               <button onClick={() => remove(item)}>削除</button>
+            </div>
+          </div>
+        ))
+      )}
+
+      <h2 style={{ marginTop: 32 }}>
+        リクエスト（未対応 {requests.filter((r) => !r.done).length}件 / 全
+        {requests.length}件）
+      </h2>
+      {requests.length === 0 ? (
+        <p>リクエストはありません。</p>
+      ) : (
+        requests.map((req) => (
+          <div key={req.id} className="card">
+            <div style={{ whiteSpace: "pre-wrap" }}>
+              {req.body}
+              {req.done && <span className="badge">対応済み</span>}
+            </div>
+            <p className="note">
+              {new Date(req.created_at).toLocaleString("ja-JP")}
+            </p>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button onClick={() => toggleRequestDone(req)}>
+                {req.done ? "未対応に戻す" : "対応済みにする"}
+              </button>
+              <button onClick={() => removeRequest(req)}>削除</button>
             </div>
           </div>
         ))
