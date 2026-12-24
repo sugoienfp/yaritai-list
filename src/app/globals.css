@@ -43,3 +43,12 @@ input, select {
   font-size: 14px;
   background: #fff;
 }
+h2 { font-size: 20px; margin: 0 0 12px; }
+.label { font-size: 13px; font-weight: bold; color: #555; margin: 16px 0 8px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.primary {
+  width: 100%; margin-top: 18px; padding: 14px; font-size: 16px; font-weight: bold;
+  background: #3a6fd8; border-color: #3a6fd8; color: #fff; border-radius: 12px;
+}
+.primary:disabled { opacity: 0.4; }
+.small { border: none; background: none; color: #999; font-size: 12px; padding: 4px 6px; }

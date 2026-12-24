@@ -45,38 +45,48 @@ export default function YaritaiPage() {
   }
   return (<div>
     <h1>やりたいことリスト</h1>
-    <p className="note">みんなの「やりたいこと」を集める場所。登録なしで追加・反応できます。</p>
+    <p className="note">みんなの「やりたいこと」を集める場所。登録なしで追加できます。</p>
+
     <div className="card">
+      <h2>やりたいことを追加</h2>
+      <p className="label">1. やりたいことを書く</p>
       <input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100}
-        placeholder="やりたいことを書く（例：富士山に登る）" style={{width:"100%",padding:10}} />
-      {dupes.length>0&&<div className="note">似た項目があります：{dupes.map(d=>`「${d.title}」`).join(" ")}</div>}
-      <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:10}}>
+        placeholder="例：富士山に登る" style={{width:"100%",padding:12,fontSize:16}} />
+      {dupes.length>0&&<p className="note">似た項目があります：{dupes.map(d=>`「${d.title}」`).join(" ")}</p>}
+      <p className="label">2. ジャンルを選ぶ</p>
+      <div className="chips">
         {CATS.map(c=><button key={c} type="button" className={cat===c?"chip selected":"chip"}
           onClick={()=>setCat(c)}>{c}</button>)}
       </div>
-      <div style={{marginTop:10}}>
-        <button onClick={add}>追加する</button>
-      </div>
+      <button className="primary" onClick={add} disabled={!title.trim()}>追加する</button>
       {msg&&<p className="note">{msg}</p>}
     </div>
-    <div style={{display:"flex",gap:6,flexWrap:"wrap",margin:"16px 0 8px"}}>
+
+    <h2 style={{marginTop:32}}>みんなのやりたいこと（{items.length}件）</h2>
+    <p className="label">ジャンルで絞り込む</p>
+    <div className="chips">
       {["すべて",...CATS].map(c=><button key={c} type="button"
         className={filter===c?"chip selected":"chip"} onClick={()=>setFilter(c)}>
-        {c}{c==="すべて"?` ${items.length}`:` ${items.filter(i=>i.category===c).length}`}</button>)}
+        {c} {c==="すべて"?items.length:items.filter(i=>i.category===c).length}</button>)}
     </div>
-    <div style={{display:"flex",gap:8,flexWrap:"wrap",margin:"8px 0 12px"}}>
-      <button onClick={()=>setSort("popular")} disabled={sort==="popular"}>人気順</button>
-      <button onClick={()=>setSort("newest")} disabled={sort==="newest"}>新着順</button>
-      <input value={q} onChange={e=>setQ(e.target.value)} placeholder="検索" />
+    <div style={{display:"flex",gap:8,flexWrap:"wrap",margin:"12px 0",alignItems:"center"}}>
+      <button className={sort==="popular"?"chip selected":"chip"} onClick={()=>setSort("popular")}>人気順</button>
+      <button className={sort==="newest"?"chip selected":"chip"} onClick={()=>setSort("newest")}>新着順</button>
+      <input value={q} onChange={e=>setQ(e.target.value)} placeholder="ことばで検索" style={{flex:1,minWidth:140}} />
     </div>
-    {shown.length===0?<p>まだ項目がありません。最初の一つを追加してみよう。</p>:
+    {shown.length===0?<p className="note">{items.length===0
+      ?"まだ何もありません。上のフォームから最初の一つを追加してみよう。"
+      :"この条件の項目はありません。"}</p>:
       shown.map(i=>(<div key={i.id} className="card">
-        <div><strong>{i.title}</strong> <span className="badge">{i.category}</span></div>
-        <div style={{display:"flex",gap:8,marginTop:8,flexWrap:"wrap"}}>
-          <button onClick={()=>react(i.id,"want")}>{i.my_want?"✓ ":""}やりたい！ {i.want_count}</button>
-          <button onClick={()=>react(i.id,"done")}>{i.my_done?"✓ ":""}やった！ {i.done_count}</button>
-          {i.mine?<button onClick={()=>del(i.id)}>削除</button>
-                :<button onClick={()=>report(i.id)}>通報</button>}
+        <div style={{fontSize:17}}><strong>{i.title}</strong><span className="badge">{i.category}</span></div>
+        <div style={{display:"flex",gap:8,marginTop:10,flexWrap:"wrap",alignItems:"center"}}>
+          <button className={i.my_want?"chip selected":"chip"} onClick={()=>react(i.id,"want")}>
+            {i.my_want?"✓ ":""}やりたい！ {i.want_count}</button>
+          <button className={i.my_done?"chip selected":"chip"} onClick={()=>react(i.id,"done")}>
+            {i.my_done?"✓ ":""}やった！ {i.done_count}</button>
+          <span style={{flex:1}} />
+          {i.mine?<button className="small" onClick={()=>del(i.id)}>削除</button>
+                :<button className="small" onClick={()=>report(i.id)}>通報</button>}
         </div>
       </div>))}
   </div>);
